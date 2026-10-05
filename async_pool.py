@@ -57,6 +57,15 @@ class AsyncClientPool:
         if not items:
             return []
 
+        if not self.clients:
+            raise RuntimeError(
+                "AsyncClientPool has no connected clients: "
+                "call await pool.connect_all() first, or use 'async with pool:'"
+            )
+
+        if pipelining < 1:
+            raise ValueError(f"pipelining must be >= 1, got {pipelining}")
+
         # Pre-allocate results array
         results = [None] * len(items)
         
@@ -105,8 +114,9 @@ class AsyncClientPool:
                         results[i] = e
 
         # calculate number of worker for item processing
+        # self.clients is guaranteed non-empty above, so this is always >= 1
         required_workers = (total_items + pipelining - 1) // pipelining
-        num_workers = max(1, min(required_workers, len(self.clients)))
+        num_workers = min(required_workers, len(self.clients))
 
         # spawn workers and wait for completion
         tasks = [asyncio.create_task(worker(self.clients[i])) for i in range(num_workers)]
