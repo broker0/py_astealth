@@ -57,34 +57,45 @@ class StealthSession:
             return self.script_port, self.script_group
 
         future_to_wait = None
-        
+        my_future = None
+
         with self._negotiation_lock:
             if self.negotiated and not force:
                 return self.script_port, self.script_group
             
             # check if already process negotiation
             if self._negotiation_future is None:
-                self._negotiation_future = Future()
+                my_future = self._negotiation_future = Future()
             else:
                 future_to_wait = self._negotiation_future
 
-        if future_to_wait:
+        if future_to_wait is not None:
             await asyncio.wrap_future(future_to_wait)
             return self.script_port, self.script_group
 
         try:
             await self._perform_negotiate_port()
-            
-            # signal success
-            self._negotiation_future.set_result(True)
+
+        except asyncio.CancelledError:
+            # if canceled, notify the waiters of the error and re-raise.
+            if not my_future.done():
+                my_future.set_exception(
+                    ConnectionError("Stealth port negotiation was cancelled")
+                )
+            raise
+
+        except BaseException as e:
+            if not my_future.done():
+                my_future.set_exception(e)
+            raise
+        else:
+            if not my_future.done():
+                my_future.set_result(True)
             return self.script_port, self.script_group
-            
-        except Exception as e:
-            self._negotiation_future.set_exception(e)
-            raise e
+
         finally:
             with self._negotiation_lock:
-                if self._negotiation_future and self._negotiation_future.done():
+                if self._negotiation_future is my_future:
                     self._negotiation_future = None
 
     async def _perform_negotiate_port(self):
