@@ -7,6 +7,7 @@ from py_astealth.stealth_api import StealthApi
 from py_astealth.stealth_session import StealthSession
 from py_astealth.stealth_types import StealthEvent
 from py_astealth.sync.context import StealthContext, DefaultContextManager
+from py_astealth.utilites.logger import client_logger
 
 
 def create_sync_proxy_method(method_spec: MethodSpec) -> Callable:
@@ -59,13 +60,17 @@ class SyncStealthApiClient(SyncInterface):
         self.context.run_coroutine(self._async_client.connect())
 
     def close(self):
-        # We should close the connection gracefully first
+        async def _close_on_loop():
+            self._async_client.close()
+
         try:
-            # Try to close connection if context is still running
             if self.context.is_running():
-                self.context.run_coroutine(self._async_client.close())
+                self.context.run_coroutine(_close_on_loop())
+            else:
+                # No loop left to hand the work to; close inline as a last resort.
+                self._async_client.close()
         except Exception:
-            pass
+            client_logger.warning("close(): failed to close the client cleanly", exc_info=True)
 
     def get_event(self) -> Optional[StealthEvent]:
         coro = self._async_client.get_event()
