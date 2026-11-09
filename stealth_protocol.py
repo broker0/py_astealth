@@ -10,7 +10,7 @@ from py_astealth.core.api_specification import MethodSpec
 from py_astealth.core.base_types import (
     RPCType, ResultKind, ArgsDecodeKind, compile_writer, compile_reader,
 )
-from py_astealth.core.rpc_client import AsyncRPCClient
+from py_astealth.core.rpc_client import AsyncRPCClient, RPCError
 from py_astealth.stealth_types import *
 from py_astealth.utilites.logger import protocol_logger
 
@@ -64,7 +64,7 @@ class AsyncStealthRPCProtocol(asyncio.Protocol):
 
     def send_packet(self, payload: bytes):
         if not self.transport:
-            raise ConnectionError("Client not connected")
+            raise RPCError("Client not connected")
 
         self._tx_bytes += len(payload)
         packet_len = struct.pack('<I', len(payload))    # the packet is preceded by u32 length

@@ -6,6 +6,13 @@ from typing import Any
 from py_astealth.core.base_types import MethodSpec
 
 
+class RPCError(ConnectionError):
+    """A transport-level RPC failure: no connection, connection lost, call
+    timeout. Subclasses ConnectionError, so existing ``except ConnectionError``
+    handlers keep working; upper layers use it to tell transport failures
+    from application errors."""
+
+
 class AsyncRPCClient(ABC):
     """
         The client's base class defines the methods that the client must implement.

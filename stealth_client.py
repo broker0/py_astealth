@@ -6,7 +6,7 @@ import logging
 from typing import Any
 
 from py_astealth.core.api_specification import MethodSpec
-from py_astealth.core.rpc_client import AsyncRPCClient
+from py_astealth.core.rpc_client import AsyncRPCClient, RPCError
 
 from py_astealth.stealth_types import U16, StealthEvent
 from py_astealth.stealth_api import StealthApi
@@ -35,6 +35,8 @@ class AsyncStealthClient(AsyncRPCClient):
 
         self._sending_allowed = asyncio.Event()
         self._sending_allowed.set()
+        self._connection_closed = asyncio.Event()
+        self._connection_closed.set()   # not connected yet
         self._call_id = 0
         self._pending_replies: dict[int, asyncio.Future] = {}
 
@@ -75,6 +77,7 @@ class AsyncStealthClient(AsyncRPCClient):
     def close(self):
         if self._transport:
             self._transport.close()
+        self._connection_closed.set()
 
     def is_connected(self) -> bool:
         """True while the transport is alive and the connection is established."""
@@ -84,9 +87,30 @@ class AsyncStealthClient(AsyncRPCClient):
         self._call_id = self._call_id % 0xFFFF + 1
         return self._call_id
 
+    async def _wait_can_send(self) -> None:
+        """Wait for the pause to be lifted or the transport to close.
+
+        The pause flag is owned by Stealth (its pause/resume callbacks); this
+        method never writes it. A closed transport must release parked calls
+        instead of leaving them waiting for a resume that will never come.
+        """
+        if not self._sending_allowed.is_set():
+            allowed = asyncio.create_task(self._sending_allowed.wait())
+            closed = asyncio.create_task(self._connection_closed.wait())
+            try:
+                await asyncio.wait({allowed, closed},
+                                   return_when=asyncio.FIRST_COMPLETED)
+            finally:
+                for task in (allowed, closed):
+                    if not task.done():
+                        task.cancel()
+                await asyncio.gather(allowed, closed, return_exceptions=True)
+        if self._connection_closed.is_set() or self._transport is None:
+            raise RPCError("Client not connected")
+
     async def call_method(self, method_spec: MethodSpec, *args) -> Any:
-        # wait if paused
-        await self._sending_allowed.wait()
+        # wait for resume or connection loss
+        await self._wait_can_send()
 
         # for methods with a return value, we assign a new call_id
         ret_type = method_spec.result.type
@@ -103,18 +127,26 @@ class AsyncStealthClient(AsyncRPCClient):
             future = asyncio.get_running_loop().create_future()
             self._pending_replies[call_id] = future
 
-        self._calls += 1
-        self.send_packet(packet)
-
-
-        if method_spec.timeout is None:
-            result_payload = await future if expect_reply else None
-        else:
+        try:
+            self._calls += 1
             try:
-                result_payload = await asyncio.wait_for(future, timeout=method_spec.timeout) if expect_reply else None
-            except asyncio.TimeoutError:
+                self.send_packet(packet)
+            except (ConnectionError, OSError) as e:
+                raise RPCError(
+                    f"failed to send {method_spec.name}({call_id}): {e!r}") from e
+
+            if method_spec.timeout is None:
+                result_payload = await future if expect_reply else None
+            else:
+                try:
+                    result_payload = await asyncio.wait_for(future, timeout=method_spec.timeout) if expect_reply else None
+                except asyncio.TimeoutError:
+                    raise RPCError(
+                        f"RPC call {method_spec.name}({call_id}) timed out "
+                        f"after {method_spec.timeout}s")
+        finally:
+            if expect_reply:
                 self._pending_replies.pop(call_id, None)
-                raise TimeoutError(f"RPC call {method_spec.name}({call_id}) timed out after {method_spec.timeout}s")
 
         result = StealthRPCEncoder.decode_result(method_spec, result_payload)
 
@@ -128,19 +160,21 @@ class AsyncStealthClient(AsyncRPCClient):
 
     def connection_made(self, transport: asyncio.Transport):
         self._transport = transport
+        self._connection_closed.clear()
         self._connected.set()
 
     def connection_lost(self, exc):
         self._transport = None
+        self._connection_closed.set()
         self._connected.clear()
 
         for future in self._pending_replies.values():
             if not future.done():
-                future.set_exception(ConnectionAbortedError("Connection lost"))
+                future.set_exception(RPCError("Connection lost"))
 
     def send_packet(self, payload: bytes):
         if not self._transport:
-            raise ConnectionError("Client not connected")
+            raise RPCError("Client not connected")
 
         self._protocol.send_packet(payload)
 
