@@ -20,9 +20,9 @@ def _get_enum_value(value: Union[str, int, T], enum_class: Type[T], item_name: s
     elif isinstance(value, str):
         # Normalize: lowercase, remove spaces and underscores
         normalized = value.lower().replace(" ", "").replace("_", "")
-        # Try to find matching Enum member
-        for member in enum_class:
-            if member.name.lower() == normalized:
+        # Try to find matching Enum member (including aliases)
+        for name, member in enum_class.__members__.items():
+            if name.lower() == normalized:
                 return member.value
         raise ValueError(f'Unknown {item_name} name: "{value}"')
     else:

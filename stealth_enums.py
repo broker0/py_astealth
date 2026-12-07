@@ -153,6 +153,7 @@ class Spell(IntEnum):
     Telekinesis = 21
     Teleport = 22
     Unlock = 23
+    WallOfStone = 24
     wallOfStone = 24
     # 4th circle
     ArchCure = 25
@@ -201,6 +202,7 @@ class Spell(IntEnum):
     SummonFireElemental = 63
     SummonWaterElemental = 64
     # Necromancy
+    AnimateDead = 101
     AanimateDead = 101
     BloodOath = 102
     CorpseSkin = 103
@@ -215,6 +217,7 @@ class Spell(IntEnum):
     SummonFamiliar = 112
     VampiricEmbrace = 113
     VengefulSpirit = 114
+    Wither = 115
     Wwither = 115
     WraithForm = 116
     Exorcism = 117
@@ -251,6 +254,7 @@ class Spell(IntEnum):
     ImmolatingWeapon = 603
     Attunement = 604
     Thunderstorm = 605
+    NatureFury = 606
     NatureRury = 606
     SummonFey = 607
     SummonFiend = 608
@@ -259,8 +263,10 @@ class Spell(IntEnum):
     EssenceOfWind = 611
     DryadAllure = 612
     EtherealVoyage = 613
+    WordOfDeath = 614
     WwordOfDeath = 614
     GiftOfLife = 615
+    ArcaneEmpowerment = 616
     AarcaneEmpowerment = 616
     # Mysticism spells
     NetherBolt = 678
@@ -268,6 +274,7 @@ class Spell(IntEnum):
     PureMagic = 680
     Enchant = 681
     Sleep = 682
+    EagleStrike = 683
     EeagleStrike = 683
     AnimatedWeapon = 684
     StoneForm = 685
@@ -294,6 +301,7 @@ class Spell(IntEnum):
     Despair = 706
     # Magery
     DeathRay = 707
+    EtherealBlast = 708
     EetherealBlast = 708
     # Mysticism
     NetherBlast = 709
@@ -303,6 +311,7 @@ class Spell(IntEnum):
     Conduit = 712
     # Spellweaving
     ManaShield = 713
+    SummonReaper = 714
     Summonreaper = 714
     # Bushido
     AnticipateHit = 716
