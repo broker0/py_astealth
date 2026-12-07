@@ -3,8 +3,6 @@ from datetime import datetime
 
 from py_astealth.async_client import AsyncStealthApiClient
 from py_astealth.examples.example_lib import graceful_shutdown
-from py_astealth_v1.stealth_session import StealthSession
-
 
 class StealthBot(AsyncStealthApiClient):
     def __init__(self):
