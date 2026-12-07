@@ -58,7 +58,7 @@ class AsyncStealthRPCProtocol(asyncio.Protocol):
             if protocol_logger.isEnabledFor(logging.INFO):
                 protocol_logger.info(f"data_received: len {self._buffer[:4].hex()} payload {packet_payload.hex()}")
 
-            self._buffer = self._buffer[4 + packet_len:]
+            del self._buffer[:4 + packet_len]
 
             self.client.handle_packet(packet_payload)
 
