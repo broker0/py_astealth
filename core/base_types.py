@@ -15,6 +15,11 @@ _writer_cache: dict = {}
 _reader_cache: dict = {}
 
 
+def _is_class(t: Any) -> bool:
+    """inspect.isclass, but False for parameterized generics (list[X] is a 'class' on 3.10)."""
+    return inspect.isclass(t) and typing.get_origin(t) is None
+
+
 def get_fixed_struct(type_obj: Any) -> Optional[struct.Struct]:
     """
     Return a pre-compiled struct.Struct if 'type_obj' serializes to a fixed-size,
@@ -24,7 +29,7 @@ def get_fixed_struct(type_obj: Any) -> Optional[struct.Struct]:
     This is the single source of truth for "can this be packed/unpacked in one
     struct call" used by lists, structures and method plans.
     """
-    if not inspect.isclass(type_obj):
+    if not _is_class(type_obj):
         return None
 
     # plain primitive (Bool, U8..F64). DateTime is explicitly NOT plain.
@@ -64,7 +69,7 @@ def compile_writer(type_obj: Any) -> Callable[[BinaryIO, Any], None]:
     elif origin is list:
         inner = typing.get_args(type_obj)[0]
         item_struct = get_fixed_struct(inner)
-        if item_struct is not None and inspect.isclass(inner) and issubclass(inner, StructType):
+        if item_struct is not None and _is_class(inner) and issubclass(inner, StructType):
             names = inner._struct_names
 
             def writer(stream, value, _st=item_struct, _names=names):
@@ -93,12 +98,12 @@ def compile_writer(type_obj: Any) -> Callable[[BinaryIO, Any], None]:
             for fw, v in zip(_ws, value):
                 fw(stream, v)
 
-    elif inspect.isclass(type_obj) and issubclass(type_obj, StructType):
+    elif _is_class(type_obj) and issubclass(type_obj, StructType):
         # reuse the struct's own compiled writer if available (registered structs),
         # else compile a segmented one now.
         writer = type_obj._writer if type_obj._writer is not None else _compile_struct_writer(type_obj)
 
-    elif inspect.isclass(type_obj) and issubclass(type_obj, RPCType):
+    elif _is_class(type_obj) and issubclass(type_obj, RPCType):
         # leaf type (String / Buffer / DateTime / TypedTuple / primitive): use its own pack
         writer = type_obj.pack_simple_value
 
@@ -126,7 +131,7 @@ def compile_reader(type_obj: Any) -> Callable[[BinaryIO], Any]:
     elif origin is list:
         inner = typing.get_args(type_obj)[0]
         item_struct = get_fixed_struct(inner)
-        if item_struct is not None and inspect.isclass(inner) and issubclass(inner, StructType):
+        if item_struct is not None and _is_class(inner) and issubclass(inner, StructType):
             item_size = item_struct.size
 
             def reader(stream, _st=item_struct, _sz=item_size, _cls=inner):
@@ -163,10 +168,10 @@ def compile_reader(type_obj: Any) -> Callable[[BinaryIO], Any]:
         def reader(stream, _rs=inner_readers):
             return tuple(r(stream) for r in _rs)
 
-    elif inspect.isclass(type_obj) and issubclass(type_obj, StructType):
+    elif _is_class(type_obj) and issubclass(type_obj, StructType):
         reader = type_obj._reader if type_obj._reader is not None else _compile_struct_reader(type_obj)
 
-    elif inspect.isclass(type_obj) and issubclass(type_obj, RPCType):
+    elif _is_class(type_obj) and issubclass(type_obj, RPCType):
         reader = type_obj.unpack_simple_value
 
     else:
@@ -415,7 +420,7 @@ class ResultPlan:
 
         fixed = get_fixed_struct(return_type)
         if fixed is not None:
-            is_struct = inspect.isclass(return_type) and issubclass(return_type, StructType)
+            is_struct = _is_class(return_type) and issubclass(return_type, StructType)
             return ResultPlan(kind=ResultKind.FIXED, item_struct=fixed,
                               cls=return_type if is_struct else None, is_struct=is_struct)
 
@@ -423,7 +428,7 @@ class ResultPlan:
             inner = typing.get_args(return_type)[0]
             item = get_fixed_struct(inner)
             if item is not None:
-                is_struct = inspect.isclass(inner) and issubclass(inner, StructType)
+                is_struct = _is_class(inner) and issubclass(inner, StructType)
                 return ResultPlan(kind=ResultKind.LIST, item_struct=item,
                                   cls=inner if is_struct else None, is_struct=is_struct)
 
@@ -455,7 +460,7 @@ class ArgsDecodePlan:
         # leading primitives + a single trailing read-to-end Buffer
         last = arg_types[-1]
         if (prefix_count == len(arg_types) - 1
-                and inspect.isclass(last)
+                and _is_class(last)
                 and getattr(last, '_reads_to_end', False)):
             prim = struct.Struct('<' + ''.join(prefix_fmt)) if prefix_fmt else None
             return ArgsDecodePlan(kind=ArgsDecodeKind.PRIMS_PLUS_BUFFER, prim_struct=prim)
@@ -552,7 +557,7 @@ class StructType(RPCType):
     @staticmethod
     def _plain_format(field_type: Any) -> Optional[str]:
         """Return the struct format char(s) for a plain primitive field, else None."""
-        if not inspect.isclass(field_type):
+        if not _is_class(field_type):
             return None    # list/tuple/etc. are not classes
         if (issubclass(field_type, PrimitiveType)
                 and getattr(field_type, '_is_plain', False)

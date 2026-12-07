@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from py_astealth.core.base_types import StructType
+from py_astealth.core.base_types import StructType, _is_class
 
 
 if TYPE_CHECKING:
@@ -667,5 +667,5 @@ class ClientGumpResponse(StructType):
 
 __all__ = [
     name for name, obj in globals().copy().items()
-    if isinstance(obj, type) and issubclass(obj, StructType) and obj is not StructType
+    if _is_class(obj) and issubclass(obj, StructType) and obj is not StructType
 ]
