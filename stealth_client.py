@@ -83,6 +83,10 @@ class AsyncStealthClient(AsyncRPCClient):
         """True while the transport is alive and the connection is established."""
         return self._connected.is_set() and self._transport is not None
 
+    def is_paused(self) -> bool:
+        """True while Stealth has paused the script."""
+        return not self._sending_allowed.is_set()
+
     def _get_call_id(self):
         self._call_id = self._call_id % 0xFFFF + 1
         return self._call_id

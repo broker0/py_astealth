@@ -72,6 +72,9 @@ class SyncStealthApiClient(SyncInterface):
         except Exception:
             client_logger.warning("close(): failed to close the client cleanly", exc_info=True)
 
+    def is_paused(self) -> bool:
+        return self._async_client.is_paused()
+
     def get_event(self) -> Optional[StealthEvent]:
         coro = self._async_client.get_event()
         try:
