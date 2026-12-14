@@ -74,16 +74,17 @@ Self-describing tuple — each value is prefixed with a type index byte. Used fo
 └──────────────┴───────────────┴─────────┴───────────────┴─────────┴─────┘
 ```
 
-| Index | Type     |
-|-------|----------|
-| 0     | String   |
-| 1     | U32      |
-| 2     | I32      |
-| 3     | U16      |
-| 4     | I16      |
-| 5     | U8       |
-| 6     | I8       |
-| 7     | Bool     |
+| Index | Type      |
+|-------|-----------|
+| 0     | String    |
+| 1     | U32       |
+| 2     | I32       |
+| 3     | U16       |
+| 4     | I16       |
+| 5     | U8        |
+| 6     | I8        |
+| 7     | Bool      |
+| 8     | DateTime  | 
 
 ### 1.8. Structures
 
