@@ -123,7 +123,7 @@ class String(RPCType):
 
 class TypedTuple(RPCType):
     _mapping = tuple
-    TYPE_MAP = (String, U32, I32, U16, I16, U8, I8, Bool)
+    TYPE_MAP = (String, U32, I32, U16, I16, U8, I8, Bool, DateTime)
 
     @classmethod
     def unpack_simple_value(cls, stream: BinaryIO) -> list[Any]:

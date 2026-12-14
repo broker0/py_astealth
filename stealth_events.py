@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Dict, Type
 
 from py_astealth.stealth_enums import EventType
@@ -115,6 +116,55 @@ class MoveRejectionEvent(StealthEvent):
     y_dst: int
 
 
+@dataclass
+class GraphicalEffectEvent(StealthEvent):
+    src_id: int
+    src_x: int
+    src_y: int
+    src_z: int
+    dst_id: int
+    dst_x: int
+    dst_y: int
+    dst_z: int
+    effect_type: int
+    item_id: int
+    fixed_dir: int
+    speed: int = 0
+    duration: int = 0
+
+
+@dataclass
+class TargetEvent(StealthEvent):
+    target_type: int
+    cursor_id: int
+    cursor_type: int
+
+
+@dataclass
+class WorldChangedEvent(StealthEvent):
+    world_num: int
+
+
+@dataclass
+class ConnectedEvent(StealthEvent):
+    reason: int  # 0 user, 1 script, 2 auto (Stealth itself)
+    event_time: datetime
+
+
+@dataclass
+class DisconnectedEvent(StealthEvent):
+    reason: int  # 0 user, 1 script, 2 auto (Stealth itself), 3 network
+    event_time: datetime
+
+
+@dataclass
+class MoveAckEvent(StealthEvent):
+    x: int
+    y: int
+    z: int
+    dir: int
+
+
 class EventFactory:
 
     _registry: Dict[EventType, Type[StealthEvent]] = {
@@ -133,7 +183,13 @@ class EventFactory:
         EventType.EvClientGumpReply: ClientGumpReplyEvent,
         EventType.EvSound: SoundEvent,
         EventType.EvCharAnimation: CharAnimationEvent,
-        EventType.EvMoveRejection: MoveRejectionEvent
+        EventType.EvMoveRejection: MoveRejectionEvent,
+        EventType.EvGraphicalEffect: GraphicalEffectEvent,
+        EventType.EvTarget: TargetEvent,
+        EventType.EvWorldChanged: WorldChangedEvent,
+        EventType.EvConnected: ConnectedEvent,
+        EventType.EvDisconnected: DisconnectedEvent,
+        EventType.EvMoveAck: MoveAckEvent
     }
 
     @classmethod
