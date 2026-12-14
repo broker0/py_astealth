@@ -113,6 +113,11 @@ class EventType(IntEnum):
     EvWarDamage = 40
     EvContextMenu = 41
     EvClientGumpReply = 42
+    EvTarget = 43
+    EvWorldChanged = 44
+    EvConnected = 45
+    EvDisconnected = 46
+    EvMoveAck = 47
 
 
 class Virtue(IntEnum):
