@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Dict, Type
+from typing import Any, Dict, Sequence, Type
 
 from py_astealth.stealth_enums import EventType
 
@@ -9,10 +9,10 @@ from py_astealth.stealth_enums import EventType
 class StealthEvent:
     """
     Base class for all Stealth events.
-    Stored arguments in 'arguments' list for backward compatibility.
+    Stored arguments in 'arguments' tuple for backward compatibility.
     """
     id: EventType
-    arguments: list[Any]
+    arguments: tuple[Any, ...]
 
 
 @dataclass
@@ -58,7 +58,7 @@ class DrawObjectEvent(StealthEvent):
 
 @dataclass
 class RejectMoveItemEvent(StealthEvent):
-    reason: int
+    reason: int  # see RejectMoveItemReason
 
 
 @dataclass
@@ -147,13 +147,13 @@ class WorldChangedEvent(StealthEvent):
 
 @dataclass
 class ConnectedEvent(StealthEvent):
-    reason: int  # 0 user, 1 script, 2 auto (Stealth itself)
+    reason: int  # see ConnectionReason (0 user, 1 script, 2 auto)
     event_time: datetime
 
 
 @dataclass
 class DisconnectedEvent(StealthEvent):
-    reason: int  # 0 user, 1 script, 2 auto (Stealth itself), 3 network
+    reason: int  # see ConnectionReason (0 user, 1 script, 3 network)
     event_time: datetime
 
 
@@ -163,6 +163,17 @@ class MoveAckEvent(StealthEvent):
     y: int
     z: int
     dir: int
+
+
+@dataclass
+class UpdateObjStatsEvent(StealthEvent):
+    serial: int
+    cur_life: int
+    max_life: int
+    cur_mana: int
+    max_mana: int
+    cur_stam: int
+    max_stam: int
 
 
 class EventFactory:
@@ -189,21 +200,23 @@ class EventFactory:
         EventType.EvWorldChanged: WorldChangedEvent,
         EventType.EvConnected: ConnectedEvent,
         EventType.EvDisconnected: DisconnectedEvent,
-        EventType.EvMoveAck: MoveAckEvent
+        EventType.EvMoveAck: MoveAckEvent,
+        EventType.EvUpdateObjStats: UpdateObjStatsEvent,
     }
 
     @classmethod
-    def create(cls, event_id: int, arguments: list) -> StealthEvent:
+    def create(cls, event_id: int, arguments: Sequence[Any]) -> StealthEvent:
         event_type = EventType(event_id)
+        args = tuple(arguments)
         event_cls = cls._registry.get(event_type)
         
         if event_cls:
             try:
                 # Unpack arguments directly into the constructor.
                 # Constructor signature: cls(id, arguments, *subclass_fields)
-                return event_cls(event_type, arguments, *arguments)
+                return event_cls(event_type, args, *args)
             except (TypeError, ValueError, IndexError):
                 # Fallback if arguments don't match the signature
-                return StealthEvent(id=event_type, arguments=arguments)
+                return StealthEvent(id=event_type, arguments=args)
         
-        return StealthEvent(id=event_type, arguments=arguments)
+        return StealthEvent(id=event_type, arguments=args)

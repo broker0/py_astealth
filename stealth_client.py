@@ -222,7 +222,7 @@ class AsyncStealthClient(AsyncRPCClient):
         else:
             client_logger.warning(f"FunctionResultCallback({call_id}) received for unknown call_id")
 
-    def _handle_EventCallback(self, event_id: int, arguments: list):
+    def _handle_EventCallback(self, event_id: int, arguments: tuple[Any, ...]):
         event = EventFactory.create(event_id, arguments)
         self.events.put_nowait(event)
 

@@ -435,3 +435,21 @@ class StatState(IntEnum):
     Up = 0
     Down = 1
     Lock = 2
+
+
+class ConnectionReason(IntEnum):
+    """Reason for EvConnected and EvDisconnected events."""
+    User = 0
+    Script = 1
+    Auto = 2
+    Network = 3
+
+
+class RejectMoveItemReason(IntEnum):
+    """Reason for EvRejectMoveItem event."""
+    CannotLift = 0
+    OutOfRange = 1
+    OutOfSight = 2
+    BelongsToAnother = 3
+    AlreadyHolding = 4
+    Unspecified = 5

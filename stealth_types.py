@@ -126,7 +126,7 @@ class TypedTuple(RPCType):
     TYPE_MAP = (String, U32, I32, U16, I16, U8, I8, Bool, DateTime)
 
     @classmethod
-    def unpack_simple_value(cls, stream: BinaryIO) -> list[Any]:
+    def unpack_simple_value(cls, stream: BinaryIO) -> tuple[Any, ...]:
         count = U8.unpack_simple_value(stream)
         args = []
 
@@ -138,4 +138,4 @@ class TypedTuple(RPCType):
             else:
                 raise ValueError(f"Unknown event argument type index: {arg_type_idx}")
 
-        return args
+        return tuple(args)
