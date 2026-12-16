@@ -79,6 +79,7 @@ class IncomingGumpEvent(StealthEvent):
 class MenuEvent(StealthEvent):
     serial: int
     menu_id: int
+    caption: str = ''
 
 
 @dataclass
