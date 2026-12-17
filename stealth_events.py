@@ -159,6 +159,13 @@ class DisconnectedEvent(StealthEvent):
 
 
 @dataclass
+class MapMessageEvent(StealthEvent):
+    serial: int
+    x: int
+    y: int
+
+
+@dataclass
 class MoveAckEvent(StealthEvent):
     x: int
     y: int
@@ -201,6 +208,7 @@ class EventFactory:
         EventType.EvWorldChanged: WorldChangedEvent,
         EventType.EvConnected: ConnectedEvent,
         EventType.EvDisconnected: DisconnectedEvent,
+        EventType.EvMapMessage: MapMessageEvent,
         EventType.EvMoveAck: MoveAckEvent,
         EventType.EvUpdateObjStats: UpdateObjStatsEvent,
     }
