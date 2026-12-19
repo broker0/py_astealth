@@ -167,6 +167,7 @@ class AsyncInterface:
     async def GetMoveThroughCorner(self) -> bool: pass
     async def GetMoveThroughNPC(self) -> int: pass
     async def GetMoveTurnCost(self) -> int: pass
+    async def GetMoverState(self) -> MoverState: pass
     async def GetMultiAllParts(self, MultiID: int) -> list[MultiPart]: pass
     async def GetMultiPartsAtPosition(self, X: int, Y: int) -> list[MultiPart]: pass
     async def GetMultis(self) -> list[Multi]: pass
@@ -222,6 +223,7 @@ class AsyncInterface:
     async def GetUserStaticsHigh(self) -> int: pass
     async def GetWalkMountTimer(self) -> int: pass
     async def GetWalkUnmountTimer(self) -> int: pass
+    async def GetWorldItem(self, ObjID: int) -> WorldItemData: pass
     async def GetWorldItems(self) -> list[WorldItemData]: pass
     async def GetX(self, ObjID: int) -> int: pass
     async def GetY(self, ObjID: int) -> int: pass
@@ -401,6 +403,7 @@ class AsyncInterface:
     async def ToggleFly(self) -> None: pass
     async def TradeCheck(self, TradeNum: int, Num: int) -> bool: pass
     async def TradeCount(self) -> int: pass
+    async def TryStep(self, Direction: int, Running: bool) -> StepResult: pass
     async def UOSay(self, Text: str) -> None: pass
     async def UOSayColor(self, Text: str, Color: int) -> None: pass
     async def UnequipItems(self, Items: list[int]) -> bool: pass

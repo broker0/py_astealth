@@ -167,6 +167,7 @@ class SyncInterface:
     def GetMoveThroughCorner(self) -> bool: pass
     def GetMoveThroughNPC(self) -> int: pass
     def GetMoveTurnCost(self) -> int: pass
+    def GetMoverState(self) -> MoverState: pass
     def GetMultiAllParts(self, MultiID: int) -> list[MultiPart]: pass
     def GetMultiPartsAtPosition(self, X: int, Y: int) -> list[MultiPart]: pass
     def GetMultis(self) -> list[Multi]: pass
@@ -222,6 +223,7 @@ class SyncInterface:
     def GetUserStaticsHigh(self) -> int: pass
     def GetWalkMountTimer(self) -> int: pass
     def GetWalkUnmountTimer(self) -> int: pass
+    def GetWorldItem(self, ObjID: int) -> WorldItemData: pass
     def GetWorldItems(self) -> list[WorldItemData]: pass
     def GetX(self, ObjID: int) -> int: pass
     def GetY(self, ObjID: int) -> int: pass
@@ -401,6 +403,7 @@ class SyncInterface:
     def ToggleFly(self) -> None: pass
     def TradeCheck(self, TradeNum: int, Num: int) -> bool: pass
     def TradeCount(self) -> int: pass
+    def TryStep(self, Direction: int, Running: bool) -> StepResult: pass
     def UOSay(self, Text: str) -> None: pass
     def UOSayColor(self, Text: str, Color: int) -> None: pass
     def UnequipItems(self, Items: list[int]) -> bool: pass

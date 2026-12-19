@@ -279,6 +279,39 @@ class MobileData(StructType):
     mp_max: I32
 
 
+# TryStep result. status >= 0 is the step's sequence number (0..255) in the
+# mover queue, < 0 is a TryStepStatus refusal. The other fields are taken in
+# the same lock as the step was queued.
+@StructType.register
+class StepResult(StructType):
+    status: I32  # step sequence number 0..255, or see TryStepStatus
+    predicted_x: U16
+    predicted_y: U16
+    predicted_z: I8
+    predicted_direction: U8
+    pending: I32
+    next_step_ms: I32
+
+
+# One consistent snapshot of the mover: server-confirmed position, predicted
+# position after every queued step, queue counters and resync state.
+@StructType.register
+class MoverState(StructType):
+    x: U16
+    y: U16
+    z: I8
+    direction: U8
+    world: U8
+    predicted_x: U16
+    predicted_y: U16
+    predicted_z: I8
+    predicted_direction: U8
+    queued: I32
+    unaccepted: I32
+    resync_pending: Bool
+    next_step_ms: I32
+
+
 @StructType.register
 class EquippedItemData(StructType):
     serial: U32

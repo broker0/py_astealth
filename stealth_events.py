@@ -115,6 +115,7 @@ class MoveRejectionEvent(StealthEvent):
     direction: int
     x_dst: int
     y_dst: int
+    seq: int = -1  # mover sequence number of the rejected step (TryStep status); -1 from older Stealth
 
 
 @dataclass
@@ -171,6 +172,13 @@ class MoveAckEvent(StealthEvent):
     y: int
     z: int
     dir: int
+    seq: int = -1  # mover sequence number of the accepted step (TryStep status); -1 from older Stealth
+
+
+@dataclass
+class MoveQueueResetEvent(StealthEvent):
+    reason: int  # see MoveQueueResetReason
+    dropped: int  # steps the mover queue held when it was reset
 
 
 @dataclass
@@ -210,6 +218,7 @@ class EventFactory:
         EventType.EvDisconnected: DisconnectedEvent,
         EventType.EvMapMessage: MapMessageEvent,
         EventType.EvMoveAck: MoveAckEvent,
+        EventType.EvMoveQueueReset: MoveQueueResetEvent,
         EventType.EvUpdateObjStats: UpdateObjStatsEvent,
     }
 

@@ -164,6 +164,7 @@ def GetMoveOpenDoor() -> bool: pass
 def GetMoveThroughCorner() -> bool: pass
 def GetMoveThroughNPC() -> int: pass
 def GetMoveTurnCost() -> int: pass
+def GetMoverState() -> MoverState: pass
 def GetMultiAllParts(MultiID: int) -> list[MultiPart]: pass
 def GetMultiPartsAtPosition(X: int, Y: int) -> list[MultiPart]: pass
 def GetMultis() -> list[Multi]: pass
@@ -219,6 +220,7 @@ def GetUserStatic(StaticID: int) -> tuple[bool, UserStaticItem, int]: pass
 def GetUserStaticsHigh() -> int: pass
 def GetWalkMountTimer() -> int: pass
 def GetWalkUnmountTimer() -> int: pass
+def GetWorldItem(ObjID: int) -> WorldItemData: pass
 def GetWorldItems() -> list[WorldItemData]: pass
 def GetX(ObjID: int) -> int: pass
 def GetY(ObjID: int) -> int: pass
@@ -398,6 +400,7 @@ def TargetToXYZ(X: int, Y: int, Z: int) -> None: pass
 def ToggleFly() -> None: pass
 def TradeCheck(TradeNum: int, Num: int) -> bool: pass
 def TradeCount() -> int: pass
+def TryStep(Direction: int, Running: bool) -> StepResult: pass
 def UOSay(Text: str) -> None: pass
 def UOSayColor(Text: str, Color: int) -> None: pass
 def UnequipItems(Items: list[int]) -> bool: pass
@@ -598,6 +601,7 @@ __all__ = [
     "GetMoveThroughCorner",
     "GetMoveThroughNPC",
     "GetMoveTurnCost",
+    "GetMoverState",
     "GetMultiAllParts",
     "GetMultiPartsAtPosition",
     "GetMultis",
@@ -653,6 +657,7 @@ __all__ = [
     "GetUserStaticsHigh",
     "GetWalkMountTimer",
     "GetWalkUnmountTimer",
+    "GetWorldItem",
     "GetWorldItems",
     "GetX",
     "GetY",
@@ -832,6 +837,7 @@ __all__ = [
     "ToggleFly",
     "TradeCheck",
     "TradeCount",
+    "TryStep",
     "UOSay",
     "UOSayColor",
     "UnequipItems",

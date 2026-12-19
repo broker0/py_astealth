@@ -387,6 +387,9 @@ class StealthApi(ApiSpecification):
     @method_api(535)
     def GetMobile(self, MobID: U32) -> MobileData: ...
 
+    @method_api(552)
+    def GetWorldItem(self, ObjID: U32) -> WorldItemData: ...
+
     @method_api(536)
     def GetEquipment(self, MobID: U32) -> list[EquippedItemData]: ...
 
@@ -743,6 +746,12 @@ class StealthApi(ApiSpecification):
 
     @method_api(503)
     def GetLastStepQUsedDoor(self) -> U32: ...
+
+    @method_api(550)
+    def TryStep(self, Direction: U8, Running: Bool) -> StepResult: ...
+
+    @method_api(551)
+    def GetMoverState(self) -> MoverState: ...
 
     ####################################################################################################################
     # pathfinding, los
