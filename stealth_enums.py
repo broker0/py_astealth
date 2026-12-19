@@ -118,6 +118,7 @@ class EventType(IntEnum):
     EvConnected = 45
     EvDisconnected = 46
     EvMoveAck = 47
+    EvMoveQueueReset = 48
 
 
 class Virtue(IntEnum):
@@ -412,6 +413,25 @@ class MobileFlags(Flag):
 class ItemFlags(Flag):
     Movable = 0x20
     Hidden = 0x80
+
+
+class TryStepStatus(IntEnum):
+    """Refusal codes of TryStep (StepResult.status < 0)."""
+    QueueFull = -1
+    NotPassable = -2
+    ResyncPending = -3
+    Offline = -4
+    NotReady = -5
+    LowStamina = -6
+
+
+class MoveQueueResetReason(IntEnum):
+    """Reason of EvMoveQueueReset (MoveQueueResetEvent.reason)."""
+    MoveRejection = 1
+    Teleport = 2
+    WorldChanged = 3
+    Resync = 4
+    Disconnected = 5
 
 
 class Direction(IntEnum):

@@ -4503,5 +4503,37 @@
             }
         ],
         "result": "ClientGumpResponse"
+    },
+    {
+        "name": "TryStep",
+        "id": 550,
+        "args": [
+            {
+                "name": "Direction",
+                "type": "U8"
+            },
+            {
+                "name": "Running",
+                "type": "Bool"
+            }
+        ],
+        "result": "StepResult"
+    },
+    {
+        "name": "GetMoverState",
+        "id": 551,
+        "args": [],
+        "result": "MoverState"
+    },
+    {
+        "name": "GetWorldItem",
+        "id": 552,
+        "args": [
+            {
+                "name": "ObjID",
+                "type": "U32"
+            }
+        ],
+        "result": "WorldItemData"
     }
 ]
