@@ -7,6 +7,8 @@ DEFAULT_STEALTH_PORT = 47602
 
 SOCK_TIMEOUT = 10.0
 GET_PORT_ATTEMPT_COUNT = 3
+# how long close() waits for Stealth to read everything and close its side
+CLOSE_TIMEOUT = 2.0
 
 
 USE_STEALTH_SYSTEM_JOURNAL = True

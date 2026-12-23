@@ -38,6 +38,7 @@ class AsyncStealthApiClient(AsyncInterface, AsyncStealthClient):
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         self.close()
+        await self.wait_closed()
 
     async def get_event(self):
         """

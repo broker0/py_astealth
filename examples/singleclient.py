@@ -62,6 +62,7 @@ async def main():
     await bot.connect()
     await bot.run()
     bot.close()
+    await bot.wait_closed()
 
 
 if __name__ == "__main__":

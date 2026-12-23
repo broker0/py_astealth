@@ -88,10 +88,6 @@ class _StealthManager:
         with self._clients_lock:
             if self._is_shutting_down:
                 return
-            try:
-                self._all_clients.remove(client)
-            except ValueError:
-                pass
 
         # Close the connection (gracefully stops session)
         try:
@@ -99,19 +95,28 @@ class _StealthManager:
         except Exception:
             pass
 
+        # Only now: shutdown() has to wait for a client that is still closing
+        with self._clients_lock:
+            try:
+                self._all_clients.remove(client)
+            except ValueError:
+                pass
+
     def shutdown(self):
         with self._clients_lock:
             if self._is_shutting_down:
                 return
             self._is_shutting_down = True
-            
-            # Close all robust clients
-            for client in self._all_clients:
+            clients = self._all_clients
+            self._all_clients = []
+
+        # Start closing all clients first, then wait: the timeouts must not add up
+        for wait in (False, True):
+            for client in clients:
                 try:
-                    client.close()
+                    client.close(wait=wait)
                 except Exception:
                     pass
-            self._all_clients.clear()
 
         # Stop the global context logic
         DefaultContextManager.context().stop()

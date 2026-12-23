@@ -59,12 +59,23 @@ class SyncStealthApiClient(SyncInterface):
         # Execute connect() in the context
         self.context.run_coroutine(self._async_client.connect())
 
-    def close(self):
+    def close(self, wait: bool = True):
+        """
+        Close the connection.
+
+        Waits (for a limited time) until Stealth has read everything that was sent;
+        wait=False only starts closing.
+        """
         async def _close_on_loop():
             self._async_client.close()
+            if wait:
+                await self._async_client.wait_closed()
 
         try:
-            if self.context.is_running():
+            if self.context.is_current():
+                # Called from the loop itself (e.g. by the garbage collector): waiting would block it.
+                self._async_client.close()
+            elif self.context.is_running():
                 self.context.run_coroutine(_close_on_loop())
             else:
                 # No loop left to hand the work to; close inline as a last resort.

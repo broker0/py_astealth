@@ -22,11 +22,16 @@ class AsyncClientPool:
         self.clients = [AsyncStealthApiClient(self.session) for _ in range(self.size)]
         await asyncio.gather(*(client.connect() for client in self.clients))
 
-    def close_all(self):
-        """Close all clients in the pool."""
-        for client in self.clients:
+    def close_all(self) -> list[AsyncStealthApiClient]:
+        """
+        Start closing all clients in the pool, return them.
+        Await their wait_closed() before stopping the event loop.
+        """
+        clients = self.clients
+        self.clients = []
+        for client in clients:
             client.close()
-        self.clients.clear()
+        return clients
     
     def __len__(self):
         return len(self.clients)
@@ -39,7 +44,8 @@ class AsyncClientPool:
         return self
     
     async def __aexit__(self, exc_type, exc_val, exc_tb):
-        self.close_all()
+        clients = self.close_all()
+        await asyncio.gather(*(client.wait_closed() for client in clients))
 
     async def run(self, items: list[Any], processor: Callable[[AsyncStealthApiClient, Any], Awaitable[Any]] = None, pipelining: int = 1) -> list[Any]:
         """

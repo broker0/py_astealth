@@ -12,6 +12,7 @@ from py_astealth.core.base_types import (
 )
 from py_astealth.core.rpc_client import AsyncRPCClient, RPCError
 from py_astealth.stealth_types import *
+from py_astealth.utilites.config import CLOSE_TIMEOUT
 from py_astealth.utilites.logger import protocol_logger
 
 
@@ -31,13 +32,23 @@ class AsyncStealthRPCProtocol(asyncio.Protocol):
         self._tx_bytes = 0
         self._rx_bytes = 0
 
+        self._loop = None
+        self._closing = False
+        self._abort_timer = None
+        self._lost_reported = False
+        self._closed = asyncio.Event()
+
     def connection_made(self, transport: asyncio.Transport):
+        self._loop = asyncio.get_running_loop()
         self.transport = transport
         # notify the client about the connection
         self.client.connection_made(transport)
 
     def data_received(self, data: bytes):
         self._rx_bytes += len(data)
+
+        if self._closing:
+            return  # draining, see close()
 
         if protocol_logger.isEnabledFor(logging.DEBUG):
             protocol_logger.debug(f"data_received: {data.hex()}")
@@ -63,7 +74,7 @@ class AsyncStealthRPCProtocol(asyncio.Protocol):
             self.client.handle_packet(packet_payload)
 
     def send_packet(self, payload: bytes):
-        if not self.transport:
+        if not self.transport or self._closing:
             raise RPCError("Client not connected")
 
         self._tx_bytes += len(payload)
@@ -75,11 +86,49 @@ class AsyncStealthRPCProtocol(asyncio.Protocol):
         self.transport.write(packet_len + payload)
 
     def connection_lost(self, exc):
-        self.client.connection_lost(exc)
+        if self._abort_timer:
+            self._abort_timer.cancel()
+        self._closed.set()
+        self._report_lost(exc)
+
+    def _report_lost(self, exc):
+        if not self._lost_reported:
+            self._lost_reported = True
+            self.client.connection_lost(exc)
 
     def close(self):
-        if self.transport:
+        """
+        Start closing the connection without losing the data already sent.
+
+        Closing a socket that still has unread incoming data resets the connection,
+        and the peer may then lose what it has not read yet. So only the write side
+        is closed here; incoming data is discarded until the peer closes its side
+        (the transport closes itself on EOF) or CLOSE_TIMEOUT expires.
+
+        For the client the connection is lost right away. Use wait_closed() to wait
+        for the actual end.
+        """
+        if self._closing or not self.transport or self.transport.is_closing():
+            return
+
+        self._closing = True
+        self._loop.call_soon(self._report_lost, None)
+
+        if not self.transport.can_write_eof():
             self.transport.close()
+            return
+
+        self._abort_timer = self._loop.call_later(CLOSE_TIMEOUT, self.transport.abort)
+        try:
+            self.transport.write_eof()  # sent after the pending writes
+        except OSError:
+            self.transport.abort()  # the peer is already gone
+
+    async def wait_closed(self):
+        """Wait until the connection is closed; after close() it takes CLOSE_TIMEOUT at most."""
+        # the loop of the connection may have been replaced: nothing would wake us up then
+        if self._loop is asyncio.get_running_loop():
+            await self._closed.wait()
 
 
 class StealthRPCEncoder:
