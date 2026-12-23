@@ -41,6 +41,15 @@ class StealthContext(ABC):
         """
         pass
 
+    def is_current(self) -> bool:
+        """
+        Checks if the caller is already running inside the context's event loop.
+        """
+        try:
+            return asyncio.get_running_loop() is getattr(self, '_loop', None)
+        except RuntimeError:
+            return False
+
 
 class ThreadedContext(StealthContext):
     """

@@ -75,9 +75,18 @@ class AsyncStealthClient(AsyncRPCClient):
         return self._session.script_group
 
     def close(self):
+        """
+        Start closing the connection. Follow it with wait_closed() before stopping the
+        event loop, otherwise the last commands may be lost.
+        """
         if self._transport:
-            self._transport.close()
+            self._protocol.close()
         self._connection_closed.set()
+
+    async def wait_closed(self):
+        """Wait until Stealth has read everything that was sent before close()."""
+        if self._protocol:
+            await self._protocol.wait_closed()
 
     def is_connected(self) -> bool:
         """True while the transport is alive and the connection is established."""
@@ -164,6 +173,7 @@ class AsyncStealthClient(AsyncRPCClient):
 
     def connection_made(self, transport: asyncio.Transport):
         self._transport = transport
+        self._protocol = transport.get_protocol()
         self._connection_closed.clear()
         self._connected.set()
 

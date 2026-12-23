@@ -60,6 +60,7 @@ async def main():
 
     client1.close()
     client2.close()
+    await asyncio.gather(client1.wait_closed(), client2.wait_closed())
 
 
 if __name__ == "__main__":

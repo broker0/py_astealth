@@ -55,6 +55,7 @@ async def main():
 
         await client.ClearEventCallback(EventType.EvSpeech)
         client.close()
+        await client.wait_closed()
 
 if __name__ == "__main__":
     asyncio.run(main())
