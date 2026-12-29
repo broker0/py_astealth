@@ -71,9 +71,9 @@ def _get_global_region_id(region: Union[str, int, Global]) -> int:
     """
     Convert global region to region ID.
     Accepts:
-    - str: region name (case-insensitive: 'Stealth', 'Char')
-    - int: region ID directly (0, 1)
-    - GlobalRegion: enum member
+    - str: region name (case-insensitive: 'Stealth', 'Char', 'Shared')
+    - int: region ID directly (0, 1, 2)
+    - Global: enum member
     Returns: int region ID
     """
     return _get_enum_value(region, Global, "global region")

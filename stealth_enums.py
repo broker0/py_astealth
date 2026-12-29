@@ -12,6 +12,7 @@ class Global(IntEnum):
     """Global variable storage regions."""
     Stealth = 0
     Char = 1
+    Shared = 2  # all Stealth instances running on this computer
 
 
 class FigureKind(IntEnum):
@@ -119,6 +120,9 @@ class EventType(IntEnum):
     EvDisconnected = 46
     EvMoveAck = 47
     EvMoveQueueReset = 48
+    EvItemLayered = 49
+    EvMobileDeath = 50
+    EvGumpClosed = 51
 
 
 class Virtue(IntEnum):
