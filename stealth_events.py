@@ -182,6 +182,13 @@ class MoveQueueResetEvent(StealthEvent):
 
 
 @dataclass
+class SetGlobalVarEvent(StealthEvent):
+    var_name: str
+    var_value: str
+    region: str = 'stealth'  # 'stealth' or 'shared', see Global; missing from older Stealth
+
+
+@dataclass
 class UpdateObjStatsEvent(StealthEvent):
     serial: int
     cur_life: int
@@ -219,6 +226,7 @@ class EventFactory:
         EventType.EvMapMessage: MapMessageEvent,
         EventType.EvMoveAck: MoveAckEvent,
         EventType.EvMoveQueueReset: MoveQueueResetEvent,
+        EventType.EvSetGlobalVar: SetGlobalVarEvent,
         EventType.EvUpdateObjStats: UpdateObjStatsEvent,
     }
 

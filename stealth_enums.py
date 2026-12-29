@@ -12,6 +12,7 @@ class Global(IntEnum):
     """Global variable storage regions."""
     Stealth = 0
     Char = 1
+    Shared = 2  # all Stealth instances running on this computer
 
 
 class FigureKind(IntEnum):
