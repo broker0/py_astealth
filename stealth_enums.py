@@ -120,6 +120,9 @@ class EventType(IntEnum):
     EvDisconnected = 46
     EvMoveAck = 47
     EvMoveQueueReset = 48
+    EvItemLayered = 49
+    EvMobileDeath = 50
+    EvGumpClosed = 51
 
 
 class Virtue(IntEnum):

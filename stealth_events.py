@@ -182,6 +182,27 @@ class MoveQueueResetEvent(StealthEvent):
 
 
 @dataclass
+class ItemLayeredEvent(StealthEvent):
+    mobile_serial: int
+    layer: int
+    item_serial: int
+    graphic: int
+    color: int
+
+
+@dataclass
+class MobileDeathEvent(StealthEvent):
+    serial: int
+    corpse_serial: int
+
+
+@dataclass
+class GumpClosedEvent(StealthEvent):
+    serial: int
+    gump_id: int
+
+
+@dataclass
 class SetGlobalVarEvent(StealthEvent):
     var_name: str
     var_value: str
@@ -226,6 +247,9 @@ class EventFactory:
         EventType.EvMapMessage: MapMessageEvent,
         EventType.EvMoveAck: MoveAckEvent,
         EventType.EvMoveQueueReset: MoveQueueResetEvent,
+        EventType.EvItemLayered: ItemLayeredEvent,
+        EventType.EvMobileDeath: MobileDeathEvent,
+        EventType.EvGumpClosed: GumpClosedEvent,
         EventType.EvSetGlobalVar: SetGlobalVarEvent,
         EventType.EvUpdateObjStats: UpdateObjStatsEvent,
     }
