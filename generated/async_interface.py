@@ -162,6 +162,7 @@ class AsyncInterface:
     async def GetMobiles(self) -> list[MobileData]: pass
     async def GetMoveBetweenTwoCorners(self) -> bool: pass
     async def GetMoveCheckStamina(self) -> int: pass
+    async def GetMoveExitOnDisconnect(self) -> bool: pass
     async def GetMoveHeuristicMult(self) -> int: pass
     async def GetMoveOpenDoor(self) -> bool: pass
     async def GetMoveThroughCorner(self) -> bool: pass
@@ -368,6 +369,7 @@ class AsyncInterface:
     async def SetJournalLine(self, StringIndex: int, Text: str) -> None: pass
     async def SetMoveBetweenTwoCorners(self, Value: bool) -> None: pass
     async def SetMoveCheckStamina(self, Value: int) -> None: pass
+    async def SetMoveExitOnDisconnect(self, Value: bool) -> None: pass
     async def SetMoveHeuristicMult(self, Value: int) -> None: pass
     async def SetMoveOpenDoor(self, Value: bool) -> None: pass
     async def SetMoveThroughCorner(self, Value: bool) -> None: pass

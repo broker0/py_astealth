@@ -162,6 +162,7 @@ class SyncInterface:
     def GetMobiles(self) -> list[MobileData]: pass
     def GetMoveBetweenTwoCorners(self) -> bool: pass
     def GetMoveCheckStamina(self) -> int: pass
+    def GetMoveExitOnDisconnect(self) -> bool: pass
     def GetMoveHeuristicMult(self) -> int: pass
     def GetMoveOpenDoor(self) -> bool: pass
     def GetMoveThroughCorner(self) -> bool: pass
@@ -368,6 +369,7 @@ class SyncInterface:
     def SetJournalLine(self, StringIndex: int, Text: str) -> None: pass
     def SetMoveBetweenTwoCorners(self, Value: bool) -> None: pass
     def SetMoveCheckStamina(self, Value: int) -> None: pass
+    def SetMoveExitOnDisconnect(self, Value: bool) -> None: pass
     def SetMoveHeuristicMult(self, Value: int) -> None: pass
     def SetMoveOpenDoor(self, Value: bool) -> None: pass
     def SetMoveThroughCorner(self, Value: bool) -> None: pass

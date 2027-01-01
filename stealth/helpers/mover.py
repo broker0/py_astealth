@@ -74,6 +74,15 @@ class MoverSettings:
     def BetweenTwoCorners(self, value: bool):
         api.SetMoveBetweenTwoCorners(value)
 
+    @property
+    def ExitOnDisconnect(self) -> bool:
+        """Get/Set if movement fails at once on a disconnect instead of waiting for a reconnect."""
+        return api.GetMoveExitOnDisconnect()
+
+    @ExitOnDisconnect.setter
+    def ExitOnDisconnect(self, value: bool):
+        api.SetMoveExitOnDisconnect(value)
+
     # Timers
     @property
     def RunUnmountTimer(self) -> int:
@@ -164,6 +173,9 @@ def newMoveXYZ(x_dst, y_dst, z_dst, accuracy_xy, accuracy_z, running, callback: 
             res = api.StepQ(direction, run)
             if res == -2 or res >= 0:
                 return res >= 0
+            # the main loop decides whether to wait for a reconnect
+            if not api.Connected():
+                return False
             Wait(10)
 
     def is_reached() -> bool:
@@ -191,6 +203,9 @@ def newMoveXYZ(x_dst, y_dst, z_dst, accuracy_xy, accuracy_z, running, callback: 
     while True:
         # pause while not connected
         while not api.Connected():
+            if api.GetMoveExitOnDisconnect():
+                debug('Disconnected')
+                return False
             Wait(100)
 
         if is_reached():
