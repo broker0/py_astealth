@@ -4535,5 +4535,22 @@
             }
         ],
         "result": "WorldItemData"
+    },
+    {
+        "name": "SetMoveExitOnDisconnect",
+        "id": 553,
+        "args": [
+            {
+                "name": "Value",
+                "type": "Bool"
+            }
+        ],
+        "result": "None"
+    },
+    {
+        "name": "GetMoveExitOnDisconnect",
+        "id": 554,
+        "args": [],
+        "result": "Bool"
     }
 ]

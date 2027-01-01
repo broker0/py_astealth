@@ -159,6 +159,7 @@ async def GetMobile(MobID: int) -> MobileData: pass
 async def GetMobiles() -> list[MobileData]: pass
 async def GetMoveBetweenTwoCorners() -> bool: pass
 async def GetMoveCheckStamina() -> int: pass
+async def GetMoveExitOnDisconnect() -> bool: pass
 async def GetMoveHeuristicMult() -> int: pass
 async def GetMoveOpenDoor() -> bool: pass
 async def GetMoveThroughCorner() -> bool: pass
@@ -365,6 +366,7 @@ async def SetGoodLocation(X: int, Y: int) -> None: pass
 async def SetJournalLine(StringIndex: int, Text: str) -> None: pass
 async def SetMoveBetweenTwoCorners(Value: bool) -> None: pass
 async def SetMoveCheckStamina(Value: int) -> None: pass
+async def SetMoveExitOnDisconnect(Value: bool) -> None: pass
 async def SetMoveHeuristicMult(Value: int) -> None: pass
 async def SetMoveOpenDoor(Value: bool) -> None: pass
 async def SetMoveThroughCorner(Value: bool) -> None: pass
@@ -596,6 +598,7 @@ __all__ = [
     "GetMobiles",
     "GetMoveBetweenTwoCorners",
     "GetMoveCheckStamina",
+    "GetMoveExitOnDisconnect",
     "GetMoveHeuristicMult",
     "GetMoveOpenDoor",
     "GetMoveThroughCorner",
@@ -802,6 +805,7 @@ __all__ = [
     "SetJournalLine",
     "SetMoveBetweenTwoCorners",
     "SetMoveCheckStamina",
+    "SetMoveExitOnDisconnect",
     "SetMoveHeuristicMult",
     "SetMoveOpenDoor",
     "SetMoveThroughCorner",

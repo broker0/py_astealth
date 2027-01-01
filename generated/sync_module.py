@@ -159,6 +159,7 @@ def GetMobile(MobID: int) -> MobileData: pass
 def GetMobiles() -> list[MobileData]: pass
 def GetMoveBetweenTwoCorners() -> bool: pass
 def GetMoveCheckStamina() -> int: pass
+def GetMoveExitOnDisconnect() -> bool: pass
 def GetMoveHeuristicMult() -> int: pass
 def GetMoveOpenDoor() -> bool: pass
 def GetMoveThroughCorner() -> bool: pass
@@ -365,6 +366,7 @@ def SetGoodLocation(X: int, Y: int) -> None: pass
 def SetJournalLine(StringIndex: int, Text: str) -> None: pass
 def SetMoveBetweenTwoCorners(Value: bool) -> None: pass
 def SetMoveCheckStamina(Value: int) -> None: pass
+def SetMoveExitOnDisconnect(Value: bool) -> None: pass
 def SetMoveHeuristicMult(Value: int) -> None: pass
 def SetMoveOpenDoor(Value: bool) -> None: pass
 def SetMoveThroughCorner(Value: bool) -> None: pass
@@ -596,6 +598,7 @@ __all__ = [
     "GetMobiles",
     "GetMoveBetweenTwoCorners",
     "GetMoveCheckStamina",
+    "GetMoveExitOnDisconnect",
     "GetMoveHeuristicMult",
     "GetMoveOpenDoor",
     "GetMoveThroughCorner",
@@ -802,6 +805,7 @@ __all__ = [
     "SetJournalLine",
     "SetMoveBetweenTwoCorners",
     "SetMoveCheckStamina",
+    "SetMoveExitOnDisconnect",
     "SetMoveHeuristicMult",
     "SetMoveOpenDoor",
     "SetMoveThroughCorner",
